@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Escala</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .input-container {
+            margin-bottom: 10px;
+        }
+        label {
+            margin-right: 10px;
+        }
+        input[type="date"], input[type="text"] {
+            padding: 5px;
+            margin: 5px;
+            width: 200px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .rows-container {
+            margin-top: 20px;
+        }
+        .rows-container div {
+            margin-bottom: 5px;
+        }
+        .message {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Cadastro de Escala</h2>
+    <form id="escalaForm">
+        <div class="input-container">
+            <label for="data">Data:</label>
+            <input type="date" id="data" name="data">
+        </div>
+        <div class="input-container">
+            <label for="equipe">Equipe:</label>
+            <input type="text" id="equipe" name="equipe">
+        </div>
+        <button type="button" onclick="addRow()">Adicionar Linha</button>
+
+        <div class="rows-container" id="rowsContainer"></div>
+        
+        <button type="submit">Gerar CSV</button>
+    </form>
+    
+    <div class="message" id="message"></div>
+
+    <script>
+        const dataEntries = [];
+
+        function addRow() {
+            const data = document.getElementById('data').value;
+            const equipe = document.getElementById('equipe').value;
+
+            if (data || equipe) {
+                dataEntries.push({ data, equipe });
+                updateRowsContainer();
+                document.getElementById('data').value = '';
+                document.getElementById('equipe').value = '';
+                document.getElementById('message').textContent = 'Escala adicionada com sucesso!';
+            } else {
+                alert('Por favor, preencha pelo menos um campo.');
+            }
+        }
+
+        function updateRowsContainer() {
+            const container = document.getElementById('rowsContainer');
+            container.innerHTML = '';
+            dataEntries.forEach((entry, index) => {
+                const row = document.createElement('div');
+                row.innerHTML = `
+                    <div>
+                        <label>Data:</label>
+                        <input type="date" value="${entry.data}" readonly>
+                    </div>
+                    <div>
+                        <label>Equipe:</label>
+                        <input type="text" value="${entry.equipe}" readonly>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        document.getElementById('escalaForm').onsubmit = function (e) {
+            e.preventDefault();
+            generateCSV();
+        };
+
+        function generateCSV() {
+            const csvContent = "Data,Equipe\n" + dataEntries.map(entry => `${entry.data || ''},${entry.equipe || ''}`).join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'escala.csv';
+            link.click();
+            document.getElementById('message').textContent = 'CSV gerado com sucesso!';
+        }
+    </script>
+
+</body>
+</html>
